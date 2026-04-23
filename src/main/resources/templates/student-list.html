@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Students — UniRegistrar</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com"/>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet"/>
+    <style>
+        :root { --bg: #f7f6f2; --surface: #ffffff; --border: #e2ddd6; --accent: #1a3a5c; --accent-light: #e8f0f8; --accent-hover: #122a45; --text: #1c1c1c; --muted: #7a7670; --radius: 8px; --shadow: 0 1px 4px rgba(0,0,0,0.08), 0 4px 16px rgba(0,0,0,0.04); }
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; }
+        nav { background: var(--accent); padding: 0 2rem; display: flex; align-items: center; gap: 2rem; height: 60px; box-shadow: 0 2px 8px rgba(0,0,0,0.15); }
+        nav .brand { font-family: 'DM Serif Display', serif; font-size: 1.25rem; color: #fff; text-decoration: none; margin-right: auto; }
+        nav a:not(.brand) { color: rgba(255,255,255,0.78); text-decoration: none; font-size: 0.875rem; font-weight: 500; padding: 0.35rem 0.75rem; border-radius: 5px; transition: background 0.15s; }
+        nav a:not(.brand):hover, nav a.active { background: rgba(255,255,255,0.15); color: #fff; }
+        main { flex: 1; max-width: 860px; width: 100%; margin: 2.5rem auto; padding: 0 1.5rem; }
+        .flex-between { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 0.75rem; }
+        h1 { font-family: 'DM Serif Display', serif; font-size: 2rem; font-weight: 400; color: var(--accent); }
+        .btn { display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.6rem 1.4rem; background: var(--accent); color: #fff; border: none; border-radius: var(--radius); font-family: 'DM Sans', sans-serif; font-size: 0.9rem; font-weight: 600; cursor: pointer; text-decoration: none; transition: background 0.15s, transform 0.1s; }
+        .btn:hover { background: var(--accent-hover); transform: translateY(-1px); }
+        .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); overflow: hidden; }
+        table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+        thead th { text-align: left; padding: 0.65rem 1rem; font-size: 0.75rem; font-weight: 600; letter-spacing: 0.07em; text-transform: uppercase; color: var(--muted); border-bottom: 2px solid var(--border); background: var(--bg); }
+        tbody td { padding: 0.75rem 1rem; border-bottom: 1px solid var(--border); vertical-align: top; }
+        tbody tr:last-child td { border-bottom: none; }
+        tbody tr:hover { background: #faf9f6; }
+        .badge { display: inline-block; background: var(--accent-light); color: var(--accent); border-radius: 99px; padding: 0.15rem 0.6rem; font-size: 0.75rem; font-weight: 600; margin: 0.1rem; }
+        .empty-state { text-align: center; padding: 3.5rem 1rem; color: var(--muted); }
+        .empty-state p { margin-bottom: 1rem; }
+        footer { text-align: center; padding: 1.5rem; font-size: 0.8rem; color: var(--muted); border-top: 1px solid var(--border); }
+    </style>
+</head>
+<body>
+<nav>
+    <a class="brand" href="/">⬡ UniRegistrar</a>
+    <a href="/courses">Courses</a>
+    <a href="/students" class="active">Students</a>
+    <a href="/report">Report</a>
+</nav>
+<main>
+    <div class="flex-between">
+        <h1>Students</h1>
+        <a href="/students/new" class="btn">+ New Student</a>
+    </div>
+
+    <div class="card">
+        <table th:if="${not #lists.isEmpty(students)}">
+            <thead>
+            <tr>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Enrolled Courses</th>
+                <th></th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="student : ${students}">
+                <td th:text="${student.name}"></td>
+                <td th:text="${student.email}"></td>
+                <td>
+                    <span th:if="${student.courses == null or #lists.isEmpty(student.courses)}" style="color:var(--muted);font-size:0.85rem;">None</span>
+                    <span th:each="course : ${student.courses}" class="badge" th:text="${course.code}"></span>
+                </td>
+                <td>
+                    <a th:href="@{/students/{id}/edit(id=${student.id})}" class="btn" style="padding:0.35rem 0.85rem;font-size:0.8rem;">Edit</a>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+        <div class="empty-state" th:if="${#lists.isEmpty(students)}">
+            <p>No students registered yet.</p>
+            <a href="/students/new" class="btn">Register your first student</a>
+        </div>
+    </div>
+</main>
+<footer>UniRegistrar &copy; 2025 — Advanced Database Management Project</footer>
+</body>
+</html>

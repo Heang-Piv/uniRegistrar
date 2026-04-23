@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Enrollment Report — UniRegistrar</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com"/>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet"/>
+    <style>
+        :root { --bg: #f7f6f2; --surface: #ffffff; --border: #e2ddd6; --accent: #1a3a5c; --accent-light: #e8f0f8; --accent-hover: #122a45; --text: #1c1c1c; --muted: #7a7670; --radius: 8px; --shadow: 0 1px 4px rgba(0,0,0,0.08), 0 4px 16px rgba(0,0,0,0.04); }
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; }
+        nav { background: var(--accent); padding: 0 2rem; display: flex; align-items: center; gap: 2rem; height: 60px; box-shadow: 0 2px 8px rgba(0,0,0,0.15); }
+        nav .brand { font-family: 'DM Serif Display', serif; font-size: 1.25rem; color: #fff; text-decoration: none; margin-right: auto; }
+        nav a:not(.brand) { color: rgba(255,255,255,0.78); text-decoration: none; font-size: 0.875rem; font-weight: 500; padding: 0.35rem 0.75rem; border-radius: 5px; transition: background 0.15s; }
+        nav a:not(.brand):hover, nav a.active { background: rgba(255,255,255,0.15); color: #fff; }
+        main { flex: 1; max-width: 860px; width: 100%; margin: 2.5rem auto; padding: 0 1.5rem; }
+        h1 { font-family: 'DM Serif Display', serif; font-size: 2rem; font-weight: 400; margin-bottom: 1.5rem; color: var(--accent); }
+        h2 { font-family: 'DM Serif Display', serif; font-size: 1.35rem; font-weight: 400; margin-bottom: 1rem; color: var(--accent); }
+        .filter-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.5rem; box-shadow: var(--shadow); margin-bottom: 1.5rem; display: flex; align-items: flex-end; gap: 1rem; flex-wrap: wrap; }
+        .form-group { flex: 1; min-width: 200px; }
+        label { display: block; font-size: 0.78rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); margin-bottom: 0.4rem; }
+        select { width: 100%; padding: 0.6rem 0.85rem; border: 1.5px solid var(--border); border-radius: var(--radius); font-family: 'DM Sans', sans-serif; font-size: 0.95rem; color: var(--text); background: var(--bg); transition: border-color 0.15s, box-shadow 0.15s; outline: none; cursor: pointer; }
+        select:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-light); }
+        .btn { display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.6rem 1.4rem; background: var(--accent); color: #fff; border: none; border-radius: var(--radius); font-family: 'DM Sans', sans-serif; font-size: 0.9rem; font-weight: 600; cursor: pointer; text-decoration: none; transition: background 0.15s, transform 0.1s; white-space: nowrap; }
+        .btn:hover { background: var(--accent-hover); transform: translateY(-1px); }
+        .results-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); overflow: hidden; }
+        .results-header { padding: 1rem 1.25rem; border-bottom: 1px solid var(--border); background: var(--bg); display: flex; align-items: center; justify-content: space-between; }
+        .results-header h2 { margin: 0; font-size: 1rem; font-family: 'DM Sans', sans-serif; font-weight: 600; color: var(--text); }
+        .count-badge { background: var(--accent); color: #fff; border-radius: 99px; padding: 0.15rem 0.65rem; font-size: 0.78rem; font-weight: 600; }
+        table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+        thead th { text-align: left; padding: 0.65rem 1rem; font-size: 0.75rem; font-weight: 600; letter-spacing: 0.07em; text-transform: uppercase; color: var(--muted); border-bottom: 2px solid var(--border); }
+        tbody td { padding: 0.75rem 1rem; border-bottom: 1px solid var(--border); }
+        tbody tr:last-child td { border-bottom: none; }
+        tbody tr:hover { background: var(--bg); }
+        .empty-state { text-align: center; padding: 3rem 1rem; color: var(--muted); font-size: 0.9rem; }
+        .placeholder-state { text-align: center; padding: 3rem 1rem; color: var(--muted); font-size: 0.9rem; }
+        footer { text-align: center; padding: 1.5rem; font-size: 0.8rem; color: var(--muted); border-top: 1px solid var(--border); }
+    </style>
+</head>
+<body>
+<nav>
+    <a class="brand" href="/">⬡ UniRegistrar</a>
+    <a href="/courses">Courses</a>
+    <a href="/students">Students</a>
+    <a href="/report" class="active">Report</a>
+</nav>
+<main>
+    <h1>Enrollment Report</h1>
+
+    <!-- Filter Form -->
+    <div class="filter-card">
+        <form th:action="@{/report}" method="get" style="display:contents;">
+            <div class="form-group">
+                <label for="courseId">Select Course</label>
+                <select id="courseId" name="courseId">
+                    <option value="">— Choose a course —</option>
+                    <option th:each="course : ${allCourses}"
+                            th:value="${course.id}"
+                            th:text="${course.name + ' (' + course.code + ')'}"
+                            th:selected="${course.id == selectedCourseId}">
+                    </option>
+                </select>
+            </div>
+            <button type="submit" class="btn">View Report</button>
+        </form>
+    </div>
+
+    <!-- Results -->
+    <div class="results-card" th:if="${selectedCourse != null}">
+        <div class="results-header">
+            <h2 th:text="${selectedCourse.name + ' (' + selectedCourse.code + ')'}"></h2>
+            <span class="count-badge"
+                  th:text="${#lists.size(enrolledStudents)} + ' student(s)'"></span>
+        </div>
+
+        <table th:if="${not #lists.isEmpty(enrolledStudents)}">
+            <thead>
+            <tr>
+                <th>#</th>
+                <th>Name</th>
+                <th>Email</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="student, stat : ${enrolledStudents}">
+                <td th:text="${stat.count}" style="color:var(--muted);width:40px;"></td>
+                <td th:text="${student.name}"></td>
+                <td th:text="${student.email}"></td>
+            </tr>
+            </tbody>
+        </table>
+
+        <div class="empty-state" th:if="${#lists.isEmpty(enrolledStudents)}">
+            No students are currently enrolled in this course.
+        </div>
+    </div>
+
+    <div class="results-card" th:if="${selectedCourse == null}">
+        <div class="placeholder-state">
+            Select a course above to view enrolled students.
+        </div>
+    </div>
+</main>
+<footer>UniRegistrar &copy; 2025 — Advanced Database Management Project</footer>
+</body>
+</html>

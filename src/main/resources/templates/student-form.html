@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title th:text="${student.id != null} ? 'Edit Student' : 'Register Student'"> — UniRegistrar</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com"/>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet"/>
+    <style>
+        :root { --bg: #f7f6f2; --surface: #ffffff; --border: #e2ddd6; --accent: #1a3a5c; --accent-light: #e8f0f8; --accent-hover: #122a45; --text: #1c1c1c; --muted: #7a7670; --success: #1e7a4a; --success-light: #eaf5ef; --danger: #c0392b; --danger-light: #fdf0ee; --radius: 8px; --shadow: 0 1px 4px rgba(0,0,0,0.08), 0 4px 16px rgba(0,0,0,0.04); }
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; }
+        nav { background: var(--accent); padding: 0 2rem; display: flex; align-items: center; gap: 2rem; height: 60px; box-shadow: 0 2px 8px rgba(0,0,0,0.15); }
+        nav .brand { font-family: 'DM Serif Display', serif; font-size: 1.25rem; color: #fff; text-decoration: none; margin-right: auto; }
+        nav a:not(.brand) { color: rgba(255,255,255,0.78); text-decoration: none; font-size: 0.875rem; font-weight: 500; padding: 0.35rem 0.75rem; border-radius: 5px; transition: background 0.15s; }
+        nav a:not(.brand):hover, nav a.active { background: rgba(255,255,255,0.15); color: #fff; }
+        main { flex: 1; max-width: 520px; width: 100%; margin: 2.5rem auto; padding: 0 1.5rem; }
+        h1 { font-family: 'DM Serif Display', serif; font-size: 2rem; font-weight: 400; margin-bottom: 1.5rem; color: var(--accent); }
+        .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 2rem; box-shadow: var(--shadow); }
+        .form-group { margin-bottom: 1.25rem; }
+        label { display: block; font-size: 0.78rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); margin-bottom: 0.4rem; }
+        input[type="text"], input[type="email"] { width: 100%; padding: 0.6rem 0.85rem; border: 1.5px solid var(--border); border-radius: var(--radius); font-family: 'DM Sans', sans-serif; font-size: 0.95rem; color: var(--text); background: var(--bg); transition: border-color 0.15s, box-shadow 0.15s; outline: none; }
+        input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-light); }
+        .multi-select-wrapper { border: 1.5px solid var(--border); border-radius: var(--radius); background: var(--bg); overflow: hidden; transition: border-color 0.15s, box-shadow 0.15s; }
+        .multi-select-wrapper:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-light); }
+        .course-option { display: flex; align-items: center; gap: 0.65rem; padding: 0.6rem 0.85rem; cursor: pointer; transition: background 0.1s; border-bottom: 1px solid var(--border); }
+        .course-option:last-child { border-bottom: none; }
+        .course-option:hover { background: var(--accent-light); }
+        .course-option input[type="checkbox"] { width: 16px; height: 16px; accent-color: var(--accent); cursor: pointer; flex-shrink: 0; }
+        .course-option .course-name { font-size: 0.9rem; }
+        .course-option .course-code { margin-left: auto; font-size: 0.75rem; font-family: monospace; background: var(--accent-light); color: var(--accent); padding: 0.1rem 0.5rem; border-radius: 99px; font-weight: 600; }
+        .alert { padding: 0.75rem 1rem; border-radius: var(--radius); margin-bottom: 1.25rem; font-size: 0.9rem; font-weight: 500; }
+        .alert-success { background: var(--success-light); color: var(--success); border-left: 3px solid var(--success); }
+        .alert-error { background: var(--danger-light); color: var(--danger); border-left: 3px solid var(--danger); }
+        .hint { font-size: 0.8rem; color: var(--muted); margin-top: 0.3rem; }
+        .btn { display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.6rem 1.4rem; background: var(--accent); color: #fff; border: none; border-radius: var(--radius); font-family: 'DM Sans', sans-serif; font-size: 0.9rem; font-weight: 600; cursor: pointer; text-decoration: none; transition: background 0.15s, transform 0.1s; }
+        .btn:hover { background: var(--accent-hover); transform: translateY(-1px); }
+        .btn-outline { background: transparent; border: 1.5px solid var(--border); color: var(--muted); }
+        .btn-outline:hover { background: var(--bg); transform: none; }
+        .actions { display: flex; gap: 0.75rem; align-items: center; margin-top: 1.5rem; }
+        .no-courses { padding: 1.25rem; text-align: center; color: var(--muted); font-size: 0.875rem; }
+        footer { text-align: center; padding: 1.5rem; font-size: 0.8rem; color: var(--muted); border-top: 1px solid var(--border); }
+    </style>
+</head>
+<body>
+<nav>
+    <a class="brand" href="/">⬡ UniRegistrar</a>
+    <a href="/courses">Courses</a>
+    <a href="/students" class="active">Students</a>
+    <a href="/report">Report</a>
+</nav>
+<main>
+    <h1 th:text="${student.id != null} ? 'Edit Student' : 'Register Student'">Register Student</h1>
+
+    <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
+    <div th:if="${error}" class="alert alert-error" th:text="${error}"></div>
+
+    <div class="card">
+        <!-- POST to /students/{id}/edit if editing, else /students -->
+        <form th:action="${student.id != null} ? @{/students/{id}/edit(id=${student.id})} : @{/students}"
+              th:object="${student}" method="post">
+
+            <div class="form-group">
+                <label for="name">Full Name</label>
+                <input type="text" id="name" th:field="*{name}" placeholder="e.g. Jane Smith" required/>
+            </div>
+            <div class="form-group">
+                <label for="email">Email Address</label>
+                <input type="email" id="email" th:field="*{email}" placeholder="e.g. jane@university.edu" required/>
+            </div>
+            <div class="form-group">
+                <label>Enrolled Courses</label>
+                <div class="multi-select-wrapper">
+                    <div th:if="${not #lists.isEmpty(allCourses)}"
+                         th:each="course : ${allCourses}"
+                         class="course-option">
+                        <input type="checkbox"
+                               name="courseIds"
+                               th:value="${course.id}"
+                               th:id="'course-' + ${course.id}"
+                               th:checked="${enrolledCourseIds.contains(course.id)}"/>
+                        <label th:for="'course-' + ${course.id}"
+                               class="course-name"
+                               th:text="${course.name}"
+                               style="text-transform:none;font-size:0.9rem;letter-spacing:0;color:var(--text);font-weight:400;cursor:pointer;"></label>
+                        <span class="course-code" th:text="${course.code}"></span>
+                    </div>
+                    <div class="no-courses" th:if="${#lists.isEmpty(allCourses)}">
+                        No courses available. <a th:href="@{/courses/new}">Add a course first.</a>
+                    </div>
+                </div>
+                <p class="hint">Check all courses this student is enrolling in.</p>
+            </div>
+            <div class="actions">
+                <button type="submit" class="btn"
+                        th:text="${student.id != null} ? 'Update Student' : 'Save Student'">Save Student</button>
+                <a href="/students" class="btn btn-outline">Cancel</a>
+            </div>
+        </form>
+    </div>
+</main>
+<footer>UniRegistrar &copy; 2025 — Advanced Database Management Project</footer>
+</body>
+</html>

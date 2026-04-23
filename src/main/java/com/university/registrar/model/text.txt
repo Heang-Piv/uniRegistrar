@@ -1,0 +1,26 @@
+src/main/java/com/university/registrar/
+├── RegistrarApplication.java
+├── model/
+│   ├── Course.java
+│   └── Student.java
+├── repository/
+│   ├── CourseRepository.java
+│   └── StudentRepository.java
+└── controller/
+    ├── HomeController.java
+    ├── CourseController.java
+    ├── StudentController.java
+    └── ReportController.java
+
+src/main/resources/
+├── application.yml
+└── templates/
+    ├── index.html
+    ├── course-form.html
+    ├── course-list.html
+    ├── student-form.html
+    ├── student-list.html
+    └── report.html
+
+Dockerfile
+docker-compose.yml
